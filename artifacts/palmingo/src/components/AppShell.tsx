@@ -1,6 +1,7 @@
-// LAXA UI UPDATE — Change 2 — All navigation/action icons now use BRAND_ORANGE when inactive
-// LAXA UI UPDATE — Change 3 — Theme toggle reads CSS variables; dark/light fully supported
-// LAXA UI UPDATE — Change 1 — /laxa route gets full-height no-padding layout for chat screen
+// LAXA UI UPDATE — Change 3 — Sidebar text labels → black/white (var(--foreground))
+//                             Icons stay BRAND_ORANGE; active item keeps white text + orange bg
+// LAXA UI UPDATE — Change 4 — All icons app-wide in BRAND_ORANGE
+// LAXA UI UPDATE — Change 5 — Dark/light mode via CSS variables
 
 import { Link, useLocation } from "wouter";
 import { LogOut, Settings, UserCircle, X, Moon, Sun, ArrowLeft, ChevronRight } from "lucide-react";
@@ -10,9 +11,6 @@ import { PalmLogo } from "@/components/Logo";
 import { PageTransition } from "@/components/PageTransition";
 import { useAuth } from "@/lib/auth";
 import { BRAND_ORANGE } from "@/lib/theme";
-
-// LAXA UI UPDATE — Change 2 — Brand anchor (single constant, applied to all icons)
-const MINI_PATH = "M10 0 C 10.6 6,14.4 9.4,20 10 C 14.4 10.6,10.6 14,10 20 C 9.4 14,5.6 10.6,0 10 C 5.6 9.4,9.4 6,10 0 Z";
 
 const HOME_PAGE = "/home";
 const LAXA_PAGE = "/laxa";
@@ -26,10 +24,11 @@ const mainNav = [
   { to: "/laxa",       label: "Laxa AI",    icon: IconLaxa },
 ] as const;
 
-/* ── Custom page SVG icons — inactive state uses BRAND_ORANGE ── */
-// LAXA UI UPDATE — Change 2 — All inactive icon colors changed from "currentColor" to BRAND_ORANGE
+/* ── Custom SVG nav icons ──────────────────────────────── */
+// LAXA UI UPDATE — Change 4 — All inactive icons use BRAND_ORANGE
 
 function IconHome({ active }: { active: boolean }) {
+  // LAXA UI UPDATE — Change 4 — Icon orange; active = white on orange bg
   const c = active ? "#fff" : BRAND_ORANGE;
   return (
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" strokeLinecap="round" strokeLinejoin="round">
@@ -78,11 +77,11 @@ function IconTopics({ active }: { active: boolean }) {
   const c = active ? "#fff" : BRAND_ORANGE;
   return (
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="3" width="7" height="7" rx="1.5" stroke={c} strokeWidth={active ? 2 : 1.7}
+      <rect x="3"  y="3"  width="7" height="7" rx="1.5" stroke={c} strokeWidth={active ? 2 : 1.7}
         fill={active ? "rgba(255,255,255,0.18)" : "none"} />
-      <rect x="14" y="3" width="7" height="7" rx="1.5" stroke={c} strokeWidth="1.7"
+      <rect x="14" y="3"  width="7" height="7" rx="1.5" stroke={c} strokeWidth="1.7"
         fill={active ? "rgba(255,255,255,0.10)" : "none"} />
-      <rect x="3" y="14" width="7" height="7" rx="1.5" stroke={c} strokeWidth="1.7"
+      <rect x="3"  y="14" width="7" height="7" rx="1.5" stroke={c} strokeWidth="1.7"
         fill={active ? "rgba(255,255,255,0.08)" : "none"} />
       <rect x="14" y="14" width="7" height="7" rx="1.5" stroke={c} strokeWidth="1.7"
         fill={active ? "rgba(255,255,255,0.06)" : "none"} />
@@ -107,7 +106,8 @@ function IconVideos({ active }: { active: boolean }) {
   );
 }
 
-/* Laxa AI icon — always uses brand orange */
+const MINI_PATH = "M10 0 C 10.6 6,14.4 9.4,20 10 C 14.4 10.6,10.6 14,10 20 C 9.4 14,5.6 10.6,0 10 C 5.6 9.4,9.4 6,10 0 Z";
+
 function IconLaxa({ active }: { active: boolean }) {
   return (
     <div style={{ width: 18, height: 18, position: "relative" }}>
@@ -115,9 +115,7 @@ function IconLaxa({ active }: { active: boolean }) {
         animate={active ? { rotate: [0, 8, 0, -8, 0] } : {}}
         transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
       >
-        <path
-          fill={active ? "#fff" : BRAND_ORANGE}
-          opacity={active ? 1 : 0.85}
+        <path fill={active ? "#fff" : BRAND_ORANGE} opacity={active ? 1 : 0.85}
           d="M100 8 C 104 60,140 96,192 100 C 140 104,104 140,100 192 C 96 140,60 104,8 100 C 60 96,96 60,100 8 Z"
         />
       </motion.svg>
@@ -146,14 +144,15 @@ function IconProfile({ active }: { active: boolean }) {
   );
 }
 
-/* ── Avatar ─────────────────────────────────────────────────── */
+/* ── Avatar ─────────────────────────────────────────────── */
 function Avatar({ size = 36 }: { size?: number }) {
   const { user } = useAuth();
   const initials = (user?.name ?? "?").slice(0, 2).toUpperCase();
   if (user?.avatar) {
     return (
       <img src={user.avatar} alt="avatar"
-        style={{ width: size, height: size, borderRadius: "50%", objectFit: "cover", border: `1.5px solid rgba(255,77,46,0.3)` }} />
+        style={{ width: size, height: size, borderRadius: "50%", objectFit: "cover", border: `1.5px solid rgba(255,77,46,0.3)` }}
+      />
     );
   }
   return (
@@ -170,7 +169,7 @@ function Avatar({ size = 36 }: { size?: number }) {
   );
 }
 
-/* ── Mobile Sidebar (Off-Canvas) ────────────────────────────── */
+/* ── Mobile Sidebar ─────────────────────────────────────── */
 function MobileSidebar({
   open, onClose, dark, onToggleDark, pathname,
 }: {
@@ -188,6 +187,7 @@ function MobileSidebar({
     <AnimatePresence>
       {open && (
         <div style={{ position: "fixed", inset: 0, zIndex: 200 }}>
+          {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
@@ -199,6 +199,7 @@ function MobileSidebar({
             }}
           />
 
+          {/* Drawer panel */}
           <motion.div
             initial={{ x: -290 }} animate={{ x: 0 }} exit={{ x: -290 }}
             transition={{ type: "spring", stiffness: 320, damping: 32 }}
@@ -229,20 +230,17 @@ function MobileSidebar({
                 </div>
               </div>
 
-              {/* LAXA UI UPDATE — Change 2 — Theme toggle icon in BRAND_ORANGE */}
+              {/* LAXA UI UPDATE — Change 4 — Theme icon in BRAND_ORANGE */}
               <button onClick={onToggleDark}
                 style={{
                   background: "var(--secondary)", border: "1px solid var(--border)",
                   borderRadius: 10, padding: "8px 10px", cursor: "pointer",
                   color: BRAND_ORANGE, display: "flex", alignItems: "center",
                 }}>
-                {dark
-                  ? <Moon style={{ width: 15, height: 15 }} />
-                  : <Sun style={{ width: 15, height: 15 }} />
-                }
+                {dark ? <Moon style={{ width: 15, height: 15 }} /> : <Sun style={{ width: 15, height: 15 }} />}
               </button>
 
-              {/* LAXA UI UPDATE — Change 2 — Close icon in BRAND_ORANGE */}
+              {/* LAXA UI UPDATE — Change 4 — Close icon in BRAND_ORANGE */}
               <button onClick={onClose}
                 style={{
                   background: "var(--secondary)", border: "1px solid var(--border)",
@@ -264,8 +262,8 @@ function MobileSidebar({
                       padding: "11px 14px", borderRadius: 12, border: "none",
                       marginBottom: 2, cursor: "pointer", textAlign: "left",
                       background: active ? `linear-gradient(135deg, ${BRAND_ORANGE}, #FF6B3D)` : "transparent",
-                      // LAXA UI UPDATE — Change 2 — inactive nav items use BRAND_ORANGE
-                      color: active ? "#fff" : BRAND_ORANGE,
+                      // LAXA UI UPDATE — Change 3 — Active = white text; inactive = var(--foreground) (black/white)
+                      color: active ? "#fff" : "var(--foreground)",
                       fontWeight: active ? 600 : 400, fontSize: 14,
                       fontFamily: "'Space Grotesk', sans-serif",
                       letterSpacing: "-0.01em",
@@ -273,7 +271,9 @@ function MobileSidebar({
                       boxShadow: active ? `0 4px 14px rgba(255,77,46,0.35)` : "none",
                     }}
                   >
+                    {/* Icon always orange when inactive; white when active (icon component handles it) */}
                     <item.icon active={active} />
+                    {/* LAXA UI UPDATE — Change 3 — Text label uses button's color (black/white when inactive) */}
                     <span style={{ flex: 1 }}>{item.label}</span>
                     {active && <ChevronRight style={{ width: 13, height: 13, opacity: 0.6 }} />}
                   </button>
@@ -283,20 +283,21 @@ function MobileSidebar({
               <div style={{ height: 1, background: "var(--border)", margin: "12px 2px" }} />
 
               {/* Settings */}
-              {/* LAXA UI UPDATE — Change 2 — Settings icon in BRAND_ORANGE */}
               <button onClick={() => handleNav("/settings")}
                 style={{
                   width: "100%", display: "flex", alignItems: "center", gap: 12,
                   padding: "11px 14px", borderRadius: 12, border: "none",
                   marginBottom: 2, cursor: "pointer",
                   background: pathname === "/settings" ? `rgba(255,77,46,0.08)` : "transparent",
-                  color: BRAND_ORANGE,
-                  fontSize: 14, fontFamily: "'Space Grotesk', sans-serif",
                   transition: "all 0.18s",
                 }}
               >
-                <Settings style={{ width: 17, height: 17 }} />
-                Settings
+                {/* LAXA UI UPDATE — Change 4 — Settings icon in BRAND_ORANGE */}
+                <Settings style={{ width: 17, height: 17, color: BRAND_ORANGE, flexShrink: 0 }} />
+                {/* LAXA UI UPDATE — Change 3 — Settings text in var(--foreground) */}
+                <span style={{ fontSize: 14, fontFamily: "'Space Grotesk', sans-serif", color: "var(--foreground)" }}>
+                  Settings
+                </span>
               </button>
             </nav>
 
@@ -319,22 +320,25 @@ function MobileSidebar({
                     {user?.username ? `@${user.username}` : user?.email}
                   </div>
                 </div>
-                {/* LAXA UI UPDATE — Change 2 — Profile icon in BRAND_ORANGE */}
+                {/* LAXA UI UPDATE — Change 4 — Profile icon in BRAND_ORANGE */}
                 <UserCircle style={{ width: 15, height: 15, color: BRAND_ORANGE }} />
               </button>
 
-              {/* LAXA UI UPDATE — Change 2 — Sign out icon in BRAND_ORANGE */}
+              {/* Sign out */}
               <button onClick={handleSignOut}
                 style={{
                   width: "100%", display: "flex", alignItems: "center", gap: 10,
                   padding: "10px 14px", borderRadius: 12, border: "none",
                   cursor: "pointer", background: "transparent",
-                  color: BRAND_ORANGE, fontSize: 13,
-                  fontFamily: "'Space Grotesk', sans-serif", transition: "all 0.18s",
+                  transition: "all 0.18s",
                 }}
               >
-                <LogOut style={{ width: 14, height: 14 }} />
-                Sign out
+                {/* LAXA UI UPDATE — Change 4 — Logout icon in BRAND_ORANGE */}
+                <LogOut style={{ width: 14, height: 14, color: BRAND_ORANGE }} />
+                {/* LAXA UI UPDATE — Change 3 — Sign out text in var(--foreground) */}
+                <span style={{ fontSize: 13, fontFamily: "'Space Grotesk', sans-serif", color: "var(--foreground)" }}>
+                  Sign out
+                </span>
               </button>
             </div>
           </motion.div>
@@ -344,11 +348,11 @@ function MobileSidebar({
   );
 }
 
-/* ── AppShell ────────────────────────────────────────────────── */
+/* ── AppShell ────────────────────────────────────────────── */
 export function AppShell({ children }: { children: ReactNode }) {
   const [pathname] = useLocation();
   const [, navigate] = useLocation();
-  // LAXA UI UPDATE — Change 3 — Dark mode state; system detected via localStorage
+  // LAXA UI UPDATE — Change 5 — Dark mode persisted in localStorage
   const [dark, setDark] = useState(() => {
     try { return localStorage.getItem("palmingo:theme") === "dark"; } catch { return false; }
   });
@@ -356,17 +360,24 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { user, signOut } = useAuth();
 
   useEffect(() => {
-    // LAXA UI UPDATE — Change 3 — Apply dark class to root for CSS variable switching
+    // LAXA UI UPDATE — Change 5 — Toggle CSS class for dark mode variables
     document.documentElement.classList.toggle("dark", dark);
     try { localStorage.setItem("palmingo:theme", dark ? "dark" : "light"); } catch {}
   }, [dark]);
 
   useEffect(() => { setSidebarOpen(false); }, [pathname]);
 
+  // LAXA UI UPDATE — Change 1 — Listen for sidebar open event from Tutor page header
+  useEffect(() => {
+    const handler = () => setSidebarOpen(true);
+    window.addEventListener("palmingo:openSidebar", handler);
+    return () => window.removeEventListener("palmingo:openSidebar", handler);
+  }, []);
+
   const handleSignOut = () => { signOut(); navigate("/"); };
   const isActive = (to: string) => pathname === to;
   const isHome = pathname === HOME_PAGE;
-  // LAXA UI UPDATE — Change 1 — Detect Laxa AI page for full-height no-padding layout
+  // LAXA UI UPDATE — Change 1 — Full-height layout for /laxa (no padding, no back bar)
   const isLaxa = pathname === LAXA_PAGE;
 
   return (
@@ -383,7 +394,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         />
       </div>
 
-      {/* Desktop Sidebar */}
+      {/* ── Desktop Sidebar ────────────────────────────────── */}
       <aside className="hidden md:flex flex-col gap-3 p-4 w-64 sticky top-0 h-screen">
         <Link to="/home" className="px-3 py-3 block" style={{ textDecoration: "none" }}>
           <PalmLogo size={36} />
@@ -396,8 +407,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link key={item.to} to={item.to}
                 className="relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200"
                 style={{
-                  // LAXA UI UPDATE — Change 2 — inactive nav text in BRAND_ORANGE
-                  color: active ? "#fff" : BRAND_ORANGE,
+                  // LAXA UI UPDATE — Change 3 — Inactive text = var(--foreground) (black/white)
+                  // Active text = white (on orange gradient pill)
+                  color: active ? "#fff" : "var(--foreground)",
                   fontWeight: active ? 600 : 400,
                   textDecoration: "none",
                 }}
@@ -418,7 +430,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                     />
                   )}
                 </AnimatePresence>
+                {/* LAXA UI UPDATE — Change 4 — Icon handles its own orange/white color */}
                 <span className="flex-shrink-0 relative z-10"><item.icon active={active} /></span>
+                {/* LAXA UI UPDATE — Change 3 — Label text: foreground when inactive, white when active */}
                 <span className="relative z-10">{item.label}</span>
                 {active && <ChevronRight className="w-3 h-3 ml-auto opacity-60 relative z-10" style={{ color: "#fff" }} />}
               </Link>
@@ -432,32 +446,35 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Avatar size={38} />
             <div className="flex-1 min-w-0">
               <div className="font-semibold text-sm truncate"
-                style={{ fontFamily: "'Space Grotesk', sans-serif" }}>{user?.name}</div>
+                style={{ fontFamily: "'Space Grotesk', sans-serif", color: "var(--foreground)" }}>
+                {user?.name}
+              </div>
               <div className="text-xs truncate" style={{ color: "var(--muted-foreground)" }}>
                 {user?.username ? `@${user.username}` : user?.email}
               </div>
             </div>
-            {/* LAXA UI UPDATE — Change 2 — profile icon in BRAND_ORANGE */}
+            {/* LAXA UI UPDATE — Change 4 — Profile icon in BRAND_ORANGE */}
             <UserCircle className="w-4 h-4 flex-shrink-0" style={{ color: BRAND_ORANGE }} />
           </Link>
 
-          {/* LAXA UI UPDATE — Change 2 — Settings icon in BRAND_ORANGE */}
+          {/* LAXA UI UPDATE — Change 3 — Settings: icon orange, text foreground */}
           <Link to="/settings" className="glass rounded-2xl px-4 py-2.5 flex items-center gap-2 text-sm transition"
-            style={{ color: BRAND_ORANGE, textDecoration: "none" }}>
-            <Settings className="w-4 h-4" />Settings
+            style={{ textDecoration: "none", color: "var(--foreground)" }}>
+            <Settings className="w-4 h-4" style={{ color: BRAND_ORANGE }} />
+            Settings
           </Link>
 
           <div className="flex gap-2">
-            {/* LAXA UI UPDATE — Change 2+3 — Theme toggle icons in BRAND_ORANGE */}
+            {/* LAXA UI UPDATE — Change 3+4 — Theme toggle: icon orange, text foreground */}
             <button onClick={() => setDark((d) => !d)}
               className="glass flex-1 rounded-2xl px-3 py-2.5 text-xs transition flex items-center gap-1.5"
-              style={{ color: BRAND_ORANGE }}>
+              style={{ color: "var(--foreground)" }}>
               {dark
-                ? <><Moon className="w-3.5 h-3.5" /> Dark</>
-                : <><Sun className="w-3.5 h-3.5" /> Light</>
+                ? <><Moon className="w-3.5 h-3.5" style={{ color: BRAND_ORANGE }} /> Dark</>
+                : <><Sun className="w-3.5 h-3.5" style={{ color: BRAND_ORANGE }} /> Light</>
               }
             </button>
-            {/* LAXA UI UPDATE — Change 2 — LogOut icon in BRAND_ORANGE */}
+            {/* LAXA UI UPDATE — Change 4 — LogOut icon in BRAND_ORANGE */}
             <button onClick={handleSignOut} title="Sign out"
               className="glass rounded-2xl px-3 py-2.5 transition"
               style={{ color: BRAND_ORANGE }}>
@@ -467,10 +484,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      {/* ── Main Content ──────────────────────────────────────── */}
+      {/* ── Main Content ─────────────────────────────────── */}
       <main className="flex-1 min-w-0 flex flex-col" style={{ minHeight: "100vh" }}>
 
-        {/* Mobile: Condensed top bar (Home only) */}
+        {/* Mobile: top bar (home only) */}
         <AnimatePresence>
           {isHome && (
             <motion.div className="md:hidden sticky top-0 z-40"
@@ -484,7 +501,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 padding: "12px 16px", gap: 12,
               }}
             >
-              {/* LAXA UI UPDATE — Change 2 — hamburger in BRAND_ORANGE */}
+              {/* LAXA UI UPDATE — Change 4 — Hamburger in BRAND_ORANGE */}
               <button onClick={() => setSidebarOpen(true)}
                 style={{
                   background: "none", border: "none", padding: "6px",
@@ -516,7 +533,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
         </AnimatePresence>
 
-        {/* LAXA UI UPDATE — Change 1 — Mobile back bar: hidden on /laxa (Tutor has its own header) */}
+        {/* Mobile: back bar (non-home, non-laxa pages) */}
+        {/* LAXA UI UPDATE — Change 1 — Hidden on /laxa (Tutor has its own header) */}
         <AnimatePresence>
           {!isHome && !isLaxa && (
             <motion.div className="md:hidden"
@@ -534,21 +552,19 @@ export function AppShell({ children }: { children: ReactNode }) {
                 style={{
                   display: "flex", alignItems: "center", gap: 8,
                   background: "none", border: "none", cursor: "pointer",
-                  color: "var(--foreground)", fontSize: 14,
+                  fontSize: 14,
                   fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600,
                   padding: "4px 0",
+                  color: "var(--foreground)",
                 }}
               >
-                {/* LAXA UI UPDATE — Change 2 — back arrow in BRAND_ORANGE */}
+                {/* LAXA UI UPDATE — Change 4 — Back arrow icon in BRAND_ORANGE */}
                 <ArrowLeft style={{ width: 18, height: 18, color: BRAND_ORANGE }} />
-                <span style={{ color: BRAND_ORANGE }}>Home</span>
+                {/* LAXA UI UPDATE — Change 3 — "Home" text in var(--foreground) */}
+                Home
               </button>
-
               <div style={{ flex: 1, textAlign: "right" }}>
-                <span style={{
-                  fontSize: 13, color: "var(--muted-foreground)",
-                  fontFamily: "'Space Grotesk', sans-serif",
-                }}>
+                <span style={{ fontSize: 13, color: "var(--muted-foreground)", fontFamily: "'Space Grotesk', sans-serif" }}>
                   {mainNav.find((n) => n.to === pathname)?.label ?? ""}
                 </span>
               </div>
@@ -556,15 +572,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
         </AnimatePresence>
 
-        {/* LAXA UI UPDATE — Change 1 — Page content wrapper:
-            /laxa gets full-height flex with no padding so the chat fills edge-to-edge.
-            All other pages keep the standard padded layout. */}
+        {/* Page content wrapper */}
+        {/* LAXA UI UPDATE — Change 1 — /laxa gets full-height flex, no padding */}
         <div className={`flex-1 w-full ${
           isLaxa
             ? "flex flex-col overflow-hidden"
             : "px-4 md:px-10 pt-5 md:pt-10 pb-10 max-w-6xl mx-auto"
         }`}>
-          {/* Skip PageTransition for /laxa (chat doesn't page-navigate away) */}
+          {/* Skip PageTransition for /laxa (chat interface, not a navigable page) */}
           {isLaxa ? children : <PageTransition>{children}</PageTransition>}
         </div>
       </main>
