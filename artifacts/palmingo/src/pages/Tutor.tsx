@@ -584,7 +584,11 @@ export default function Tutor() {
       </AnimatePresence>
 
       {/* ── Chat area / Empty state ─────────────────────────── */}
-      <div ref={scrollRef} style={{ flex: 1, overflowY: "auto", position: "relative" }}>
+      {/* paddingBottom clears the fixed floating input bar */}
+      <div ref={scrollRef} style={{
+        flex: 1, overflowY: "auto", position: "relative",
+        paddingBottom: "calc(110px + env(safe-area-inset-bottom, 0px))",
+      }}>
         <AnimatePresence mode="wait">
           {isEmpty ? (
             <motion.div key="empty"
@@ -707,15 +711,20 @@ export default function Tutor() {
       </div>
 
       {/* ── FLOATING INPUT BAR ─────────────────────────────── */}
-      {/* LAXA UI UPDATE — Change 1 — Floating pill, ~42px above safe area bottom  */}
-      {/* Layout: [+] [text input] [≡ Talk to Laxa] [🎤]                           */}
+      {/* LAXA UI UPDATE — Change 1 — Fixed at bottom, 42px above safe area        */}
+      {/* position: fixed; bottom: 42px; left: 16px; right: 16px                   */}
+      {/* On desktop (md) left offset accounts for 256px sidebar + 16px gap        */}
       {/* LAXA UI UPDATE — Change 4 — All icons in BRAND_ORANGE                    */}
       {/* LAXA UI UPDATE — Change 5 — Background via CSS vars, dark/light aware    */}
-      <div style={{
-        flexShrink: 0,
-        padding: "8px 12px",
-        paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 42px)",
-      }}>
+      <div
+        className="left-4 md:left-[272px]"
+        style={{
+          position: "fixed",
+          right: 16,
+          bottom: "calc(42px + env(safe-area-inset-bottom, 0px))",
+          zIndex: 20,
+        }}
+      >
         <input type="file" ref={fileInputRef} style={{ display: "none" }}
           accept="image/*,.pdf,.doc,.docx,.txt" onChange={handleFile} />
 
