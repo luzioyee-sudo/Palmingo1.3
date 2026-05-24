@@ -1,7 +1,9 @@
+// LAXA UI UPDATE — Change 4 — Removed "Talk to AI Tutor", "Review Cards",
+//                             "Dictionary", and "Watch Videos" quick action cards.
+
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { Link } from "wouter";
-import { Flame, Trophy, BookOpen, Layers, ArrowRight, Mic } from "lucide-react";
+import { Flame, Trophy, BookOpen, Layers } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { YourPalm } from "@/components/YourPalm";
 import { getProgress, type Progress } from "@/lib/progress";
@@ -36,7 +38,7 @@ export default function Home() {
 
   const xpToNext = 500;
   const xpProgress = Math.min(100, (p.xp % xpToNext) / xpToNext * 100);
-  const today = new Date().getDay(); // 0=Sun
+  const today = new Date().getDay();
   const week = [42, 65, 80, 50, 90, 72, 35].map((v, i) =>
     i === 6 ? Math.max(v, p.streak ? 60 : 5) : v
   );
@@ -62,9 +64,9 @@ export default function Home() {
         </p>
       </motion.div>
 
-      {/* Palm tree */}
+      {/* LAXA UI UPDATE — Change 5 — Palm tree in large full-width container */}
       <motion.div variants={fadeUp} className="flex justify-center">
-        <div className="w-full max-w-xs">
+        <div className="w-full">
           <YourPalm />
         </div>
       </motion.div>
@@ -134,33 +136,6 @@ export default function Home() {
             </div>
           ))}
         </div>
-      </motion.div>
-
-      {/* Quick actions */}
-      <motion.div variants={fadeUp} className="grid grid-cols-2 gap-3">
-        <Link to="/tutor"
-          className="gradient-primary text-white rounded-2xl py-3.5 text-sm font-semibold flex items-center justify-center gap-2 glow transition hover:opacity-90"
-        >
-          <Mic className="w-4 h-4" /> Talk to AI Tutor
-        </Link>
-        <Link to="/flashcards"
-          className="glass rounded-2xl py-3.5 text-sm font-semibold flex items-center justify-center gap-2 transition hover:bg-black/5 dark:hover:bg-white/5"
-        >
-          <Layers className="w-4 h-4" /> Review Cards
-        </Link>
-      </motion.div>
-
-      <motion.div variants={fadeUp} className="grid grid-cols-2 gap-3">
-        <Link to="/videos"
-          className="glass rounded-2xl py-3 text-sm font-medium flex items-center justify-center gap-2 transition hover:bg-black/5 dark:hover:bg-white/5"
-        >
-          📺 Watch Videos <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
-        <Link to="/dictionary"
-          className="glass rounded-2xl py-3 text-sm font-medium flex items-center justify-center gap-2 transition hover:bg-black/5 dark:hover:bg-white/5"
-        >
-          📖 Dictionary <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
       </motion.div>
     </motion.div>
   );
