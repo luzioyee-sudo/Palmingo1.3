@@ -10,18 +10,19 @@ import { motion, AnimatePresence } from "framer-motion";
 import { PalmLogo } from "@/components/Logo";
 import { PageTransition } from "@/components/PageTransition";
 import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 import { BRAND_ORANGE } from "@/lib/theme";
 
 const HOME_PAGE = "/home";
 const LAXA_PAGE = "/laxa";
 
 const mainNav = [
-  { to: "/home",       label: "Home",       icon: IconHome },
-  { to: "/flashcards", label: "Cards",      icon: IconCards },
-  { to: "/dictionary", label: "Dictionary", icon: IconDictionary },
-  { to: "/chunks",     label: "Topics",     icon: IconTopics },
-  { to: "/videos",     label: "Videos",     icon: IconVideos },
-  { to: "/laxa",       label: "Laxa AI",    icon: IconLaxa },
+  { to: "/home",       label: "Home",       tKey: "home",       icon: IconHome },
+  { to: "/flashcards", label: "Cards",      tKey: "cards",      icon: IconCards },
+  { to: "/dictionary", label: "Dictionary", tKey: "dictionary", icon: IconDictionary },
+  { to: "/chunks",     label: "Topics",     tKey: "topics",     icon: IconTopics },
+  { to: "/videos",     label: "Videos",     tKey: "videos",     icon: IconVideos },
+  { to: "/laxa",       label: "Laxa AI",    tKey: "laxa_ai",    icon: IconLaxa },
 ] as const;
 
 /* ── Custom SVG nav icons ──────────────────────────────── */
@@ -178,6 +179,7 @@ function MobileSidebar({
   pathname: string;
 }) {
   const { user, signOut } = useAuth();
+  const { t } = useI18n();
   const [, navigate] = useLocation();
 
   const handleNav = (to: string) => { onClose(); navigate(to); };
@@ -274,7 +276,7 @@ function MobileSidebar({
                     {/* Icon always orange when inactive; white when active (icon component handles it) */}
                     <item.icon active={active} />
                     {/* LAXA UI UPDATE — Change 3 — Text label uses button's color (black/white when inactive) */}
-                    <span style={{ flex: 1 }}>{item.label}</span>
+                    <span style={{ flex: 1 }}>{t(item.tKey)}</span>
                     {active && <ChevronRight style={{ width: 13, height: 13, opacity: 0.6 }} />}
                   </button>
                 );
@@ -292,11 +294,9 @@ function MobileSidebar({
                   transition: "all 0.18s",
                 }}
               >
-                {/* LAXA UI UPDATE — Change 4 — Settings icon in BRAND_ORANGE */}
                 <Settings style={{ width: 17, height: 17, color: BRAND_ORANGE, flexShrink: 0 }} />
-                {/* LAXA UI UPDATE — Change 3 — Settings text in var(--foreground) */}
                 <span style={{ fontSize: 14, fontFamily: "'Space Grotesk', sans-serif", color: "var(--foreground)" }}>
-                  Settings
+                  {t("settings")}
                 </span>
               </button>
             </nav>
@@ -333,11 +333,9 @@ function MobileSidebar({
                   transition: "all 0.18s",
                 }}
               >
-                {/* LAXA UI UPDATE — Change 4 — Logout icon in BRAND_ORANGE */}
                 <LogOut style={{ width: 14, height: 14, color: BRAND_ORANGE }} />
-                {/* LAXA UI UPDATE — Change 3 — Sign out text in var(--foreground) */}
                 <span style={{ fontSize: 13, fontFamily: "'Space Grotesk', sans-serif", color: "var(--foreground)" }}>
-                  Sign out
+                  {t("sign_out")}
                 </span>
               </button>
             </div>

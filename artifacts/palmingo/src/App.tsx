@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppShell } from "@/components/AppShell";
 import { AuthProvider, useAuth } from "@/lib/auth";
+import { I18nProvider } from "@/lib/i18n";
 import { useEffect, type ReactNode } from "react";
 
 import Landing from "@/pages/Landing";
@@ -11,7 +12,7 @@ import Login from "@/pages/Login";
 import Onboarding from "@/pages/Onboarding";
 import Home from "@/pages/Home";
 import Flashcards from "@/pages/Flashcards";
-import Tutor from "@/pages/Tutor";       // Displayed as "Laxa AI", route = /laxa
+import Tutor from "@/pages/Tutor";
 import Dictionary from "@/pages/Dictionary";
 import Videos from "@/pages/Videos";
 import ProgressPage from "@/pages/Progress";
@@ -49,7 +50,7 @@ function AppRouter() {
         {user ? <Redirect to="/home" /> : <Login />}
       </Route>
 
-      {/* Onboarding — auth required, no AppShell, skips own onboarding redirect */}
+      {/* Onboarding — auth required, no AppShell */}
       <Route path="/onboarding">
         <AuthGuard skipOnboarding>
           <Onboarding />
@@ -62,7 +63,12 @@ function AppRouter() {
           <AppShell>
             <Switch>
               <Route path="/home" component={Home} />
+
+              {/* Flashcards — 3 sub-routes, all handled by the same component */}
+              <Route path="/flashcards/:deckId/study" component={Flashcards} />
+              <Route path="/flashcards/:deckId" component={Flashcards} />
               <Route path="/flashcards" component={Flashcards} />
+
               <Route path="/laxa" component={Tutor} />
               <Route path="/tutor"><Redirect to="/laxa" /></Route>
               <Route path="/dictionary" component={Dictionary} />
@@ -82,16 +88,18 @@ function AppRouter() {
 
 function App() {
   return (
-    <AuthProvider>
-      <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
-          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-            <AppRouter />
-          </WouterRouter>
-          <Toaster />
-        </TooltipProvider>
-      </QueryClientProvider>
-    </AuthProvider>
+    <I18nProvider>
+      <AuthProvider>
+        <QueryClientProvider client={queryClient}>
+          <TooltipProvider>
+            <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+              <AppRouter />
+            </WouterRouter>
+            <Toaster />
+          </TooltipProvider>
+        </QueryClientProvider>
+      </AuthProvider>
+    </I18nProvider>
   );
 }
 

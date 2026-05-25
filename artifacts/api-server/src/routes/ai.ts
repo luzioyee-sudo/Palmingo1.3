@@ -32,22 +32,69 @@ async function chat(messages: { role: string; content: string }[]) {
   return result.response.text();
 }
 
+/* ── Dictionary — returns structured JSON ─────────────── */
 router.post("/ai/dictionary", async (req, res): Promise<void> => {
-  const { word, targetLang } = req.body as { word?: string; targetLang?: string };
+  const { word, nativeLang, targetLang, level } = req.body as {
+    word?: string;
+    nativeLang?: string;
+    targetLang?: string;
+    level?: string;
+  };
   if (!word || word.length > 80) {
     res.status(400).json({ error: "Invalid word" });
     return;
   }
-  const target = targetLang || "Arabic";
+  const native = nativeLang || "Arabic";
+  const target = targetLang || "English";
+  const userLevel = level || "B1";
+
   try {
-    const text = await chat([
+    const raw = await chat([
       {
         role: "system",
-        content: `You are a friendly bilingual tutor. For each word return concise Markdown with these headings: **Pronunciation** (IPA), **Translation** (in ${target}, 1-3 words), **Meaning** (one English sentence), **Examples** (2 short), **Related words**. Keep under 120 words. Never use raw symbols like #, *, ~ outside of Markdown formatting.`,
+        content: `You are a bilingual dictionary and language coach. The learner's native language is ${native} and they are learning ${target} at CEFR level ${userLevel}.
+
+Return ONLY a valid JSON object (no markdown fences, no extra text) with this exact shape:
+{
+  "ipa": "phonetic pronunciation string",
+  "translation": "short translation in ${native} (2-5 words)",
+  "meaning": "clear explanation in ${native} (1-2 sentences, max 40 words)",
+  "sentences": [
+    {"level":"A2","en":"simple example in ${target}","native":"translation in ${native}"},
+    {"level":"B1","en":"intermediate example in ${target}","native":"translation in ${native}"},
+    {"level":"B2","en":"advanced example in ${target}","native":"translation in ${native}"}
+  ],
+  "relatedWords": ["word1","word2","word3"]
+}
+
+Rules:
+- sentences must be real, natural examples not just definitions
+- relatedWords are synonyms or thematically connected words (not translations)
+- meaning must be in ${native}
+- return ONLY the JSON object, nothing else`,
       },
       { role: "user", content: `Word: ${word}` },
     ]);
-    res.json({ text });
+
+    try {
+      const clean = raw.replace(/```json|```/g, "").trim();
+      const data = JSON.parse(clean) as {
+        ipa: string; translation: string; meaning: string;
+        sentences: { level: string; en: string; native: string }[];
+        relatedWords: string[];
+      };
+      res.json({ word, ...data });
+    } catch {
+      // Fallback: return as plain text result
+      res.json({
+        word,
+        ipa: "",
+        translation: "",
+        meaning: raw,
+        sentences: [],
+        relatedWords: [],
+      });
+    }
   } catch (err) {
     req.log.error({ err }, "Dictionary error");
     res.status(500).json({ error: err instanceof Error ? err.message : "AI error" });
@@ -179,23 +226,12 @@ router.post("/ai/search-youtube", async (req, res): Promise<void> => {
         "Accept-Language": "en-US,en;q=0.9",
       },
     });
-    if (!ytRes.ok) {
-      res.json({ results: [] });
-      return;
-    }
+    if (!ytRes.ok) { res.json({ results: [] }); return; }
     const html = await ytRes.text();
     const match = html.match(/var ytInitialData = (\{[\s\S]*?\});<\/script>/);
-    if (!match) {
-      res.json({ results: [] });
-      return;
-    }
+    if (!match) { res.json({ results: [] }); return; }
     let parsed: unknown;
-    try {
-      parsed = JSON.parse(match[1]);
-    } catch {
-      res.json({ results: [] });
-      return;
-    }
+    try { parsed = JSON.parse(match[1]); } catch { res.json({ results: [] }); return; }
     const items: { id: string; title: string; channel: string }[] = [];
     const sections =
       (parsed as any)?.contents?.twoColumnSearchResultsRenderer?.primaryContents
@@ -205,11 +241,7 @@ router.post("/ai/search-youtube", async (req, res): Promise<void> => {
       for (const it of list) {
         const v = it?.videoRenderer;
         if (!v?.videoId) continue;
-        items.push({
-          id: v.videoId,
-          title: v.title?.runs?.[0]?.text ?? "",
-          channel: v.ownerText?.runs?.[0]?.text ?? v.longBylineText?.runs?.[0]?.text ?? "",
-        });
+        items.push({ id: v.videoId, title: v.title?.runs?.[0]?.text ?? "", channel: v.ownerText?.runs?.[0]?.text ?? "" });
         if (items.length >= 12) break;
       }
       if (items.length >= 12) break;
@@ -223,21 +255,14 @@ router.post("/ai/search-youtube", async (req, res): Promise<void> => {
 
 router.post("/ai/grammar", async (req, res): Promise<void> => {
   const { word, sentence } = req.body as { word?: string; sentence?: string };
-  if (!word || word.length > 120) {
-    res.status(400).json({ error: "Invalid word" });
-    return;
-  }
+  if (!word || word.length > 120) { res.status(400).json({ error: "Invalid word" }); return; }
   try {
     const text = await chat([
       {
         role: "system",
-        content:
-          "You are a concise grammar coach. Explain the grammatical role of the given word in the sentence. Include: part of speech, tense/form if a verb, and why this word works here. Max 55 words. Plain prose, no Markdown, no bullet points.",
+        content: "You are a concise grammar coach. Explain the grammatical role of the given word in the sentence. Include: part of speech, tense/form if a verb, and why this word works here. Max 55 words. Plain prose, no Markdown, no bullet points.",
       },
-      {
-        role: "user",
-        content: `Word: "${word}"\nSentence: "${sentence || word}"`,
-      },
+      { role: "user", content: `Word: "${word}"\nSentence: "${sentence || word}"` },
     ]);
     res.json({ text });
   } catch (err) {
@@ -248,27 +273,15 @@ router.post("/ai/grammar", async (req, res): Promise<void> => {
 
 router.post("/ai/youtube-captions", async (req, res): Promise<void> => {
   const { videoId } = req.body as { videoId?: string };
-  if (!videoId || !/^[\w-]{11}$/.test(videoId)) {
-    res.status(400).json({ error: "Invalid video ID" });
-    return;
-  }
+  if (!videoId || !/^[\w-]{11}$/.test(videoId)) { res.status(400).json({ error: "Invalid video ID" }); return; }
   type CaptionEvent = { tStartMs: number; dDurationMs: number; segs?: { utf8: string }[] };
   type TimedText = { events?: CaptionEvent[] };
-
   const tryFetch = async (lang: string) => {
     const url = `https://www.youtube.com/api/timedtext?v=${videoId}&lang=${lang}&fmt=json3`;
-    const r = await fetch(url, {
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36",
-        "Accept-Language": "en-US,en;q=0.9",
-      },
-    });
+    const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 AppleWebKit/537.36" } });
     if (!r.ok) return null;
-    const data = (await r.json()) as TimedText;
-    return data;
+    return (await r.json()) as TimedText;
   };
-
   try {
     for (const lang of ["en", "en-US", "a.en"]) {
       const data = await tryFetch(lang);
@@ -276,19 +289,11 @@ router.post("/ai/youtube-captions", async (req, res): Promise<void> => {
       const captions = data.events
         .filter((e) => e.segs?.some((s) => s.utf8?.trim()))
         .map((e) => ({
-          startMs: e.tStartMs,
-          endMs: e.tStartMs + (e.dDurationMs ?? 2000),
-          text: (e.segs ?? [])
-            .map((s) => s.utf8)
-            .join("")
-            .replace(/\n/g, " ")
-            .trim(),
+          startMs: e.tStartMs, endMs: e.tStartMs + (e.dDurationMs ?? 2000),
+          text: (e.segs ?? []).map((s) => s.utf8).join("").replace(/\n/g, " ").trim(),
         }))
         .filter((c) => c.text);
-      if (captions.length > 0) {
-        res.json({ captions, source: "youtube" });
-        return;
-      }
+      if (captions.length > 0) { res.json({ captions, source: "youtube" }); return; }
     }
     res.json({ captions: [], source: "none" });
   } catch (err) {
